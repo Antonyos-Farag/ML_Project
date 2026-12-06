@@ -1,9 +1,338 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Surge Lab — A visual guide</title><link rel="stylesheet" href="style.css"></head><body>
-<header><a class="brand" href="#top"><span class="logo">✳</span> SURGE<span>LAB</span></a><nav><a href="#story">The idea</a><a href="#features">Features</a><a href="#models">Models</a><a href="#evaluation">Evaluation</a></nav><a class="navcta" href="#playground">Explore the math ↗</a></header>
-<main id="top"><section class="hero"><div class="hero-bg"></div><div class="hero-content"><div class="eyebrow"><span></span> A VISUAL GUIDE TO MACHINE LEARNING</div><h1>When demand<br>moves, <em>prices</em><br>follow.</h1><p>A closer look at the data, models, and mathematics behind a ride-demand surge prediction project.</p><div class="hero-actions"><a class="button" href="#story">Start exploring <span>↗</span></a><a class="textlink" href="#models">Meet the models ↓</a></div></div><div class="hero-foot"><span>01 / THE BIG PICTURE</span><span>SCROLL TO EXPLORE ↓</span></div></section>
-<section class="intro wrap" id="story"><div class="section-label">01 <span>/</span> THE BIG PICTURE</div><div><h2>Turning city signals<br>into <i>smarter estimates.</i></h2><p class="lead">When more people request rides than there are drivers available, prices may surge. This project uses machine learning to estimate the <strong>surge multiplier</strong> from demand, supply, weather, and the day of the week.</p><div class="flow"><div><b>01</b><strong>Observe</strong><small>Demand, supply & context</small></div><span>→</span><div><b>02</b><strong>Transform</strong><small>Build six useful features</small></div><span>→</span><div><b>03</b><strong>Predict</strong><small>Estimate a multiplier</small></div></div></div></section>
-<section class="dark-section" id="playground"><div class="wrap"><div class="section-heading"><div><div class="section-label light">02 <span>/</span> INTERACTIVE EXPLORER</div><h2>First, understand<br><i>the imbalance.</i></h2></div><p>Move the sliders to see how demand and supply change the ratio. This is feature engineering—not a prediction from the trained models.</p></div><div class="explorer"><div class="controls"><div class="control-top"><span>LIVE FEATURE EXPLORER</span><span class="live">● INTERACTIVE</span></div><label for="demand">Ride requests <output id="demandOut">120</output></label><input id="demand" type="range" min="0" max="300" value="120"><div class="range"><span>0</span><span>300 requests</span></div><label for="supply">Available drivers <output id="supplyOut">100</output></label><input id="supply" type="range" min="1" max="200" value="100"><div class="range"><span>1</span><span>200 drivers</span></div><div class="formula">demand / supply <strong id="ratio">1.20</strong></div><p id="warning" class="warning"></p></div><div class="chartbox"><div class="chart-head"><div><span>THE CORE SIGNAL</span><h3>Demand-to-supply ratio</h3></div><div class="chart-key"><span></span> CURRENT RATIO</div></div><div class="bars"><div><span>REQUESTS</span><div class="track"><div id="dbar" class="bar amber"></div></div><b id="dval">120</b></div><div><span>DRIVERS</span><div class="track"><div id="sbar" class="bar cream"></div></div><b id="sval">100</b></div></div><div class="chart-note"><strong id="interpret">More requests than available drivers.</strong><p>The ratio is an input to the model, not the surge multiplier itself. Other features also influence the estimate.</p></div></div></div></div></section>
-<section class="wrap features" id="features"><div class="section-heading"><div><div class="section-label">03 <span>/</span> FEATURE ENGINEERING</div><h2>Six signals.<br><i>One prediction.</i></h2></div><p>The training scripts turn raw observations into a consistent feature vector. The app reconstructs the same inputs before prediction.</p></div><div class="feature-grid"><article><span>01 / BALANCE</span><h3>Demand ÷ supply</h3><div class="math">r = D / S</div><p>Measures ride requests relative to available drivers. Supply must be greater than zero.</p></article><article><span>02 / WEATHER</span><h3>Rain</h3><div class="math">rain ∈ {0, 1}</div><p>A binary indicator representing whether it is raining.</p></article><article><span>03 / WEATHER</span><h3>Temperature</h3><div class="math">T<sub>°C</sub> = T<sub>K</sub> − 273.15</div><p>Training data temperature is converted from Kelvin to Celsius; the app accepts Celsius directly.</p></article><article><span>04 / SCALE</span><h3>Log demand</h3><div class="math">x<sub>D</sub> = ln(1 + D)</div><p>Compresses larger values while keeping zero demand valid.</p></article><article><span>05 / SCALE</span><h3>Log supply</h3><div class="math">x<sub>S</sub> = ln(1 + S)</div><p>Compresses the scale of driver supply in the same way.</p></article><article><span>06 / TIME</span><h3>Weekend</h3><div class="math">w = 1[day ≥ 5]</div><p>A weekend flag, using the dataset’s day-of-week coding.</p></article></div></section>
-<section class="models-section" id="models"><div class="wrap"><div class="section-heading"><div><div class="section-label">04 <span>/</span> THE MODELS</div><h2>Three ways to<br><i>read the city.</i></h2></div><p>Each model learns a different relationship between the same six features and the noisy surge multiplier target.</p></div><div class="model-tabs" role="tablist" aria-label="Choose a model"><button role="tab" aria-selected="true" data-model="linear">01 &nbsp; Linear regression</button><button role="tab" aria-selected="false" data-model="tree">02 &nbsp; Decision tree</button><button role="tab" aria-selected="false" data-model="svr">03 &nbsp; Support vector regression</button></div><div class="model-panel"><div><span class="model-tag" id="modelTag">THE INTERPRETABLE BASELINE</span><h3 id="modelTitle">Linear regression</h3><p id="modelText">A weighted sum of the six features. Each coefficient describes how the prediction changes as one feature changes, holding the others fixed.</p><div class="model-formula" id="modelFormula">ŷ = β₀ + β₁x₁ + ··· + β₆x₆</div><p class="model-detail" id="modelDetail">The script fits ordinary least squares, choosing coefficients that minimize squared prediction errors.</p></div><div class="diagram" id="diagram"><div class="diagram-top">MODEL INTUITION <span>↗</span></div><svg viewBox="0 0 400 220" aria-label="Illustrative linear relationship"><path d="M35 15V190H385" fill="none" stroke="#bcb7a8"/><path d="M50 170 L360 38" fill="none" stroke="#e7a33e" stroke-width="4"/><g fill="#273b37"><circle cx="70" cy="155" r="5"/><circle cx="115" cy="150" r="5"/><circle cx="160" cy="110" r="5"/><circle cx="210" cy="111" r="5"/><circle cx="265" cy="70" r="5"/><circle cx="320" cy="65" r="5"/></g></svg><small id="diagramNote">ILLUSTRATION ONLY · NOT PROJECT RESULTS</small></div></div></div></section>
-<section class="wrap evaluation" id="evaluation"><div class="section-heading"><div><div class="section-label">05 <span>/</span> EVALUATION</div><h2>Good predictions<br><i>need a fair test.</i></h2></div><p>The scripts split unique timestamps chronologically: earlier hours for training, later hours for testing. This helps avoid learning from the future.</p></div><div class="timeline"><div class="train">EARLIER HOURS <strong>~80% training</strong></div><div class="test">LATER HOURS <strong>~20% testing</strong></div></div><p class="caption">Split by unique timestamps, so the fraction of rows in each set may differ.</p><div class="metrics"><article><span>01</span><h3>MAE</h3><div class="math">Σ |yᵢ − ŷᵢ| / n</div><p>Average absolute error, in multiplier units. Lower is better.</p></article><article><span>02</span><h3>RMSE</h3><div class="math">√(Σ(yᵢ − ŷᵢ)² / n)</div><p>Penalizes larger errors more strongly. Lower is better.</p></article><article><span>03</span><h3>R²</h3><div class="math">1 − Σ(yᵢ − ŷᵢ)² / Σ(yᵢ − ȳ)²</div><p>Compares squared error with predicting the evaluation-set mean. It can be negative.</p></article></div><div class="notice"><strong>A note on results</strong><p>The shared folder contains training scripts and saved models, but no dataset or evaluation output was found in the reviewed files. Numerical performance cannot be verified here. The linear and tree scripts evaluate raw predictions; the SVR script evaluates predictions clipped to at least 1.0. The app clips all displayed multipliers to 1.0.</p></div></section>
-<section class="closing"><div class="wrap"><div class="section-label light">06 <span>/</span> THE TAKEAWAY</div><h2>From signals<br>to <i>decisions.</i></h2><p>Models turn patterns into estimates—not guarantees. Real-world use requires monitoring, validation on fresh data, and care when inputs fall outside the training range.</p><a href="https://drive.google.com/drive/folders/14iV6sWjql7MS0bt0oR03KldhwTvmqDny?usp=sharing" class="button">Explore source files ↗</a></div></section></main><footer><a class="brand" href="#top"><span class="logo">✳</span> SURGE<span>LAB</span></a><p>A visual explanation of the shared surge prediction project.</p><a href="#top">BACK TO TOP ↑</a></footer><script src="app.js"></script></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Surge Lab — Interactive ML &amp; Math Guide</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <a class="brand" href="#top"><span class="logo">✳</span> SURGE<span>LAB</span></a>
+    <nav>
+      <a href="#story">Overview</a>
+      <a href="#playground">Simulator</a>
+      <a href="#features">Features &amp; Math</a>
+      <a href="#models">Models</a>
+      <a href="#evaluation">Evaluation</a>
+    </nav>
+    <a class="navcta" href="#playground">Interactive Lab ↗</a>
+  </header>
+
+  <main id="top">
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg"></div>
+      <div class="hero-content">
+        <div class="eyebrow"><span></span> MACHINE LEARNING · SURGE PRICING</div>
+        <h1>When demand<br>moves, <em>prices</em><br>follow.</h1>
+        <p>An interactive visual &amp; mathematical breakdown of your ride-hailing surge prediction project—covering feature engineering, three regression models, and chronological evaluation.</p>
+        <div class="hero-actions">
+          <a class="button" href="#playground">Open Live Simulator <span>↗</span></a>
+          <a class="textlink" href="#models">Explore the Math ↓</a>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span>01 / RIDE-HAILING SURGE PREDICTION</span>
+        <span>3 MODELS · 6 FEATURES · 1 TARGET</span>
+      </div>
+    </section>
+
+    <!-- 01 / THE BIG PICTURE -->
+    <section class="intro wrap" id="story">
+      <div class="section-label">01 <span>/</span> THE BIG PICTURE</div>
+      <div>
+        <h2>Turning city signals<br>into <i>smarter estimates.</i></h2>
+        <p class="lead">
+          In ride-hailing, when passenger requests outpace available drivers, dynamic pricing applies a <strong>surge multiplier</strong> ($\hat{y} \ge 1.0$) to balance the market.
+          This project trains three distinct regression models on historical hourly zone data (<code>pricing_dataset.csv</code>, filtered to <code>timestamp &gt;= 2023-01-01</code>) to predict <code>surge_multiplier_noisy</code>.
+        </p>
+        <div class="flow">
+          <div><b>01</b><strong>Observe</strong><small>Demand, supply, temp, rain &amp; day</small></div>
+          <span>→</span>
+          <div><b>02</b><strong>Transform</strong><small>Engineer 6 normalized &amp; log features</small></div>
+          <span>→</span>
+          <div><b>03</b><strong>Predict</strong><small>Linear, Decision Tree &amp; RBF SVR</small></div>
+          <span>→</span>
+          <div><b>04</b><strong>Clip</strong><small>Enforce floor $\hat{y} = \max(\text{raw}, 1.0)$</small></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PHOTO BANNER 1 -->
+    <section class="photo-split wrap">
+      <div class="photo-card">
+        <img src="assets/rain-traffic.png" alt="Rainy city street at night with glowing taillights">
+        <div class="photo-caption">
+          <span>CONTEXT SIGNAL · WEATHER</span>
+          <p>Rain &amp; temperature shift rider urgency and driver availability—captured via binary <code>rain</code> $\in \{0,1\}$ and Celsius conversion $T_{^\circ\text{C}} = T_K - 273.15$.</p>
+        </div>
+      </div>
+      <div class="photo-card">
+        <img src="assets/driver-dispatch.png" alt="Inside a car at dusk looking at city lights">
+        <div class="photo-caption">
+          <span>MARKET BALANCE · DISPATCH</span>
+          <p>The core driver of surge is the demand-to-supply ratio $r = D / S$, paired with $\ln(1+D)$ and $\ln(1+S)$ to capture scale.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 02 / INTERACTIVE SIMULATOR & LIVE GRAPHS -->
+    <section class="dark-section" id="playground">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <div class="section-label light">02 <span>/</span> INTERACTIVE SIMULATOR</div>
+            <h2>Explore the <i>signals</i><br>&amp; model curves.</h2>
+          </div>
+          <p>Adjust demand, supply, weather, and day of week. Watch how the 6 engineered features update and how Linear Regression, Decision Tree, and SVR behave across the training range.</p>
+        </div>
+
+        <div class="explorer">
+          <div class="controls">
+            <div class="control-top">
+              <span>LIVE INPUTS (APP.PY)</span>
+              <span class="live">● INTERACTIVE</span>
+            </div>
+
+            <label for="demand">Ride requests ($D$) <output id="demandOut">120</output></label>
+            <input id="demand" type="range" min="0" max="300" value="120">
+            <div class="range"><span>0</span><span>300 requests</span></div>
+
+            <label for="supply">Available drivers ($S$) <output id="supplyOut">100</output></label>
+            <input id="supply" type="range" min="1" max="200" value="100">
+            <div class="range"><span>1</span><span>200 drivers</span></div>
+
+            <label for="temp">Temperature ($T_{^\circ\text{C}}$) <output id="tempOut">13 °C</output></label>
+            <input id="temp" type="range" min="-10" max="45" step="0.5" value="13">
+            <div class="range"><span>-10 °C</span><span>45 °C</span></div>
+
+            <div class="toggle-row">
+              <div>
+                <span class="mini-label">WEATHER</span>
+                <div class="seg-btns" id="rainBtns">
+                  <button type="button" data-rain="0" class="active">Dry (0)</button>
+                  <button type="button" data-rain="1">Rain (1)</button>
+                </div>
+              </div>
+              <div>
+                <span class="mini-label">DAY OF WEEK</span>
+                <select id="daySelect">
+                  <option value="0">Monday (0)</option>
+                  <option value="1">Tuesday (1)</option>
+                  <option value="2">Wednesday (2)</option>
+                  <option value="3" selected>Thursday (3)</option>
+                  <option value="4">Friday (4)</option>
+                  <option value="5">Saturday (5 · Weekend)</option>
+                  <option value="6">Sunday (6 · Weekend)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="formula">
+              <span>ratio $r = D / S$</span>
+              <strong id="ratio">1.20</strong>
+            </div>
+            <div class="feature-readout" id="featureReadout"></div>
+            <p id="warning" class="warning"></p>
+          </div>
+
+          <div class="chartbox">
+            <div class="chart-head">
+              <div>
+                <span>LIVE GRAPH · 3-MODEL RESPONSE CURVE</span>
+                <h3>Predicted Surge vs. Demand/Supply Ratio</h3>
+              </div>
+              <div class="chart-key">
+                <span class="dot amber-dot"></span> Linear
+                <span class="dot sage-dot"></span> Tree
+                <span class="dot white-dot"></span> SVR (RBF)
+              </div>
+            </div>
+
+            <div class="canvas-wrap">
+              <canvas id="surgeCurveCanvas"></canvas>
+            </div>
+
+            <div class="bars">
+              <div><span>REQUESTS</span><div class="track"><div id="dbar" class="bar amber"></div></div><b id="dval">120</b></div>
+              <div><span>DRIVERS</span><div class="track"><div id="sbar" class="bar cream"></div></div><b id="sval">100</b></div>
+            </div>
+
+            <div class="chart-note">
+              <strong id="interpret">More requests than available drivers.</strong>
+              <p>Shaded band marks the training range ($r \in [0.20, 1.86]$). Outside it, <code>app.py</code> warns that models extrapolate.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 03 / FEATURE ENGINEERING & LOG GRAPH -->
+    <section class="wrap features" id="features">
+      <div class="section-heading">
+        <div>
+          <div class="section-label">03 <span>/</span> FEATURE ENGINEERING</div>
+          <h2>Six signals.<br><i>Exact formulas.</i></h2>
+        </div>
+        <p>Both the training scripts and <code>build_features()</code> in <code>app.py</code> transform raw inputs into this exact 6-dimensional vector $\mathbf{x} \in \mathbb{R}^6$.</p>
+      </div>
+
+      <div class="feature-grid">
+        <article>
+          <span>01 / BALANCE</span>
+          <h3>Demand-to-Supply Ratio</h3>
+          <div class="math">$$r = \frac{D}{S}, \quad S > 0$$</div>
+          <p>Captures immediate market imbalance. Asserted $S > 0$ in <code>svr.py</code> to prevent division by zero.</p>
+        </article>
+        <article>
+          <span>02 / WEATHER</span>
+          <h3>Rain Indicator</h3>
+          <div class="math">$$\text{rain} \in \{0, 1\}$$</div>
+          <p>Binary flag: $1$ when raining, $0$ when dry. Rain increases rider demand and slows driver turnover.</p>
+        </article>
+        <article>
+          <span>03 / WEATHER</span>
+          <h3>Temperature (°C)</h3>
+          <div class="math">$$T_{^\circ\text{C}} = T_{\text{K}} - 273.15$$</div>
+          <p>Training data converts Kelvin to Celsius; the Flask app accepts Celsius directly.</p>
+        </article>
+        <article>
+          <span>04 / SCALE</span>
+          <h3>Log Demand</h3>
+          <div class="math">$$x_D = \ln(1 + D)$$</div>
+          <p><code>np.log1p(demand)</code> compresses extreme spikes while keeping $D=0 \implies x_D=0$.</p>
+        </article>
+        <article>
+          <span>05 / SCALE</span>
+          <h3>Log Supply</h3>
+          <div class="math">$$x_S = \ln(1 + S)$$</div>
+          <p><code>np.log1p(supply)</code> stabilizes variance across quiet vs. busy city zones.</p>
+        </article>
+        <article>
+          <span>06 / TIME</span>
+          <h3>Weekend Flag</h3>
+          <div class="math">$$w = \mathbb{1}[\text{day\_of\_week} \ge 5]$$</div>
+          <p>Equals $1$ for Saturday (5) and Sunday (6), and $0$ for Monday–Friday (0–4).</p>
+        </article>
+      </div>
+
+      <div class="log-panel">
+        <div>
+          <span class="section-label">WHY LOG1P?</span>
+          <h3>Compressing scale with $\ln(1 + x)$</h3>
+          <p>Raw demand can jump from 5 to 300. Without compression, Linear Regression and SVR distances are dominated by extreme volume. $\ln(1+x)$ maps $[0, 300] \to [0, 5.71]$ smoothly.</p>
+        </div>
+        <div class="log-canvas-wrap">
+          <canvas id="logCurveCanvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 / THE THREE MODELS -->
+    <section class="models-section" id="models">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <div class="section-label">04 <span>/</span> THE MODELS</div>
+            <h2>Three ways to<br><i>read the city.</i></h2>
+          </div>
+          <p>Each model learns a different mathematical mapping $f(\mathbf{x}) \to \hat{y}$ from the same six features.</p>
+        </div>
+
+        <div class="model-tabs" role="tablist" aria-label="Choose a model">
+          <button role="tab" aria-selected="true" data-model="linear">01 &nbsp; Linear Regression</button>
+          <button role="tab" aria-selected="false" data-model="tree">02 &nbsp; Decision Tree</button>
+          <button role="tab" aria-selected="false" data-model="svr">03 &nbsp; Support Vector Regression (RBF)</button>
+        </div>
+
+        <div class="model-panel">
+          <div>
+            <span class="model-tag" id="modelTag">THE INTERPRETABLE BASELINE</span>
+            <h3 id="modelTitle">Linear Regression</h3>
+            <p id="modelText">A weighted sum of the six features. Each coefficient $\beta_j$ describes how the predicted surge changes per unit increase in feature $x_j$, holding all others fixed.</p>
+            <div class="model-formula" id="modelFormula"></div>
+            <div class="model-objective" id="modelObjective"></div>
+            <p class="model-detail" id="modelDetail">Fitted via Ordinary Least Squares (OLS) in <code>linear_regression.py</code>, minimizing the sum of squared residuals.</p>
+          </div>
+          <div class="diagram">
+            <div class="diagram-top">MODEL GEOMETRY &amp; INTUITION <span>↗</span></div>
+            <canvas id="modelGraphCanvas"></canvas>
+            <small id="diagramNote">ILLUSTRATIVE GEOMETRY · MATCHES PROJECT HYPERPARAMETERS</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 05 / EVALUATION & METRICS -->
+    <section class="wrap evaluation" id="evaluation">
+      <div class="section-heading">
+        <div>
+          <div class="section-label">05 <span>/</span> EVALUATION</div>
+          <h2>Chronological split<br><i>&amp; error metrics.</i></h2>
+        </div>
+        <p>All three scripts split unique timestamps chronologically (80% earlier hours for training, 20% later hours for testing) to prevent future data leakage.</p>
+      </div>
+
+      <div class="timeline">
+        <div class="train">EARLIER HOURS (80% UNIQUE TIMESTAMPS)<strong>Training Set</strong></div>
+        <div class="test">LATER HOURS (20%)<strong>Test Set</strong></div>
+      </div>
+      <p class="caption">Enforced in <code>svr.py</code> with <code>assert train["timestamp"].max() &lt; test["timestamp"].min()</code>.</p>
+
+      <div class="metrics">
+        <article>
+          <span>01 / L1 ERROR</span>
+          <h3>MAE</h3>
+          <div class="math">$$\text{MAE} = \frac{1}{n}\sum_{i=1}^{n} |y_i - \hat{y}_i|$$</div>
+          <p>Average absolute error in surge multiplier units. Easy to interpret; lower is better.</p>
+        </article>
+        <article>
+          <span>02 / L2 ERROR</span>
+          <h3>RMSE</h3>
+          <div class="math">$$\text{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n} (y_i - \hat{y}_i)^2}$$</div>
+          <p>Penalizes large surge prediction misses more heavily than MAE. Lower is better.</p>
+        </article>
+        <article>
+          <span>03 / EXPLAINED VARIANCE</span>
+          <h3>R² Score</h3>
+          <div class="math">$$R^2 = 1 - \frac{\sum (y_i - \hat{y}_i)^2}{\sum (y_i - \bar{y})^2}$$</div>
+          <p>Compares model squared error against predicting the mean $\bar{y}$. Values closer to $1.0$ are better.</p>
+        </article>
+        <article>
+          <span>04 / CUSTOM (SVR.PY)</span>
+          <h3>5% Tolerance Accuracy</h3>
+          <div class="math">$$\text{Acc}_{5\%} = \frac{1}{n}\sum_{i=1}^{n} \mathbb{1}\!\left(\left|\frac{y_i - \hat{y}_i}{y_i}\right| \le 0.05\right)$$</div>
+          <p>Fraction of predictions within $\pm 5\%$ of the true surge multiplier.</p>
+        </article>
+      </div>
+
+      <div class="notice">
+        <strong>Pipeline &amp; Clipping</strong>
+        <p>In <code>svr.py</code> and <code>app.py</code>, predictions are clipped at $1.0$ via <code>np.clip(pred, 1.0, None)</code> because surge pricing never drops below $1.0\times$. The SVR model also wraps <code>StandardScaler()</code> inside a scikit-learn <code>Pipeline</code> so feature scaling is learned strictly on training data.</p>
+      </div>
+    </section>
+
+    <!-- 06 / CLOSING -->
+    <section class="closing">
+      <div class="wrap">
+        <div class="section-label light">06 <span>/</span> SUMMARY</div>
+        <h2>From raw signals<br>to <i>surge decisions.</i></h2>
+        <p>Your project combines clean feature engineering, three complementary regression paradigms, strict chronological validation, and a live Flask inference app.</p>
+        <a href="https://drive.google.com/drive/folders/14iV6sWjql7MS0bt0oR03KldhwTvmqDny?usp=sharing" target="_blank" rel="noopener" class="button">Open Google Drive Folder ↗</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a class="brand" href="#top"><span class="logo">✳</span> SURGE<span>LAB</span></a>
+    <p>Interactive ML &amp; Math Explainer · Built from your Drive project</p>
+    <a href="#top">BACK TO TOP ↑</a>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
