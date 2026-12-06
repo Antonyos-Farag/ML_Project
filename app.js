@@ -180,6 +180,10 @@ function updateAll() {
   document.getElementById('featureReadout').textContent =
     `x = [r=${res.r.toFixed(2)}, rain=${rainVal}, T=${t}°C, ln(1+D)=${res.logD.toFixed(2)}, ln(1+S)=${res.logS.toFixed(2)}, weekend=${res.isWeekend}]`;
 
+  document.getElementById('predLin').textContent = res.lin.toFixed(2) + '×';
+  document.getElementById('predTree').textContent = res.tree.toFixed(2) + '×';
+  document.getElementById('predSvr').textContent = res.svr.toFixed(2) + '×';
+
   document.getElementById('interpret').textContent =
     res.r > 1 ? `More requests than drivers (${res.r.toFixed(2)}×).` :
     res.r < 1 ? `More drivers than requests (${res.r.toFixed(2)}×).` :
@@ -317,6 +321,31 @@ document.querySelectorAll('[data-model]').forEach(btn => {
 });
 
 [demandEl, supplyEl, tempEl, daySelect].forEach(el => el.addEventListener('input', updateAll));
+
+// Preset scenario buttons
+document.querySelectorAll('#presets button').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#presets button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    demandEl.value = btn.dataset.d;
+    supplyEl.value = btn.dataset.s;
+    tempEl.value = btn.dataset.t;
+    daySelect.value = btn.dataset.day;
+    rainVal = Number(btn.dataset.r);
+    rainBtns.forEach(b => b.classList.toggle('active', Number(b.dataset.rain) === rainVal));
+    updateAll();
+  });
+});
+
+// Dark / Light theme toggle
+const themeBtn = document.getElementById('themeToggle');
+const savedTheme = localStorage.getItem('surge_theme');
+if (savedTheme === 'dark') document.documentElement.dataset.theme = 'dark';
+themeBtn?.addEventListener('click', () => {
+  const isDark = document.documentElement.dataset.theme === 'dark';
+  document.documentElement.dataset.theme = isDark ? 'light' : 'dark';
+  localStorage.setItem('surge_theme', isDark ? 'light' : 'dark');
+});
 
 window.addEventListener('load', () => {
   const m = modelData.linear;
